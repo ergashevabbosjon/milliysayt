@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="uz">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>SAKURA — Sushi & Omakase</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+JP:wght@200;300;400&family=Space+Mono:wght@400;700&display=swap"
+            rel="stylesheet">
+        <style>
+            :root {
+                --ink: #0a0a0f;
+                --paper: #f5f0ea;
+                --sakura: #e8a0b0;
+                --sakura-deep: #c4607a;
+                --gold: #c9a84c;
+                --mist: #d4cfc9;
+                --smoke: #1a1820;
+                --accent: #8b2346;
+            }
+
+            *,
+            *::before,
+            *::after {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                background: var(--ink);
+                color: var(--paper);
+                font-family: 'Cormorant Garamond', serif;
+                overflow-x: hidden;
+                cursor: none;
+            }
+
+            /* CUSTOM CURSOR */
+            .cursor {
+                width: 8px;
+                height: 8px;
+                background: var(--sakura);
+                border-radius: 50%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                pointer-events: none;
+                z-index: 9999;
+                transition: transform 0.15s ease;
+                mix-blend-mode: difference;
+            }
+
+            .cursor-ring {
+                width: 36px;
+                height: 36px;
+                border: 1px solid var(--sakura);
+                border-radius: 50%;
+                position: fixed;
+                top: 0;
+                left: 0;
+                pointer-events: none;
+                z-index: 9998;
+                transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), width 0.3s, height 0.3s, opacity 0.3s;
+                opacity: 0.6;
+            }
+
+            /* PETALS */
+            .petal-container {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 1;
+                overflow: hidden;
+            }
+
+            .petal {
+                position: absolute;
+                top: -30px;
+                width: 10px;
+                height: 12px;
+                background: radial-gradient(ellipse at 30% 30%, #f0c0d0, #d4849a80);
+                border-radius: 50% 0 50% 50%;
+                opacity: 0;
+                animation: fall linear infinite;
+            }
+
+            @keyframes fall {
+                0% {
+                    transform: translateY(-30px) rotate(0deg) translateX(0);
+                    opacity: 0;
+                }
+
+                10% {
+                    opacity: 0.7;
+                }
+
+                90% {
+                    opacity: 0.4;
+                }
+
+                100% {
+                    transform: translateY(105vh) rotate(720deg) translateX(80px);
+                    opacity: 0;
+                }
+            }
+
+            /* NAV */
+            nav {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                z-index: 100;
+                padding: 2rem 4rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                mix-blend-mode: normal;
+            }
+
+            nav::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to bottom, rgba(10, 10, 15, 0.9), transparent);
+                pointer-events: none;
+            }
+
+            .nav-logo {
+                font-family: 'Noto Serif JP', serif;
+                font-weight: 200;
+                font-size: 1.5rem;
+                letter-spacing: 0.3em;
+                color: var(--paper);
+                text-decoration: none;
+                position: relative;
+                z-index: 1;
+            }
+
+            .nav-logo span {
+                color: var(--sakura);
+            }
+
+            .nav-links {
+                display: flex;
+                gap: 3rem;
+                list-style: none;
+                position: relative;
+                z-index: 1;
+            }
+
+            .nav-links a {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.65rem;
+                letter-spacing: 0.25em;
+                text-transform: uppercase;
+                color: var(--mist);
+                text-decoration: none;
+                transition: color 0.3s;
+                position: relative;
+            }
+
+            .nav-links a::after {
+                content: '';
+                position: absolute;
+                bottom: -4px;
+                left: 0;
+                width: 0;
+                height: 1px;
+                background: var(--sakura);
+                transition: width 0.4s ease;
+            }
+
+            .nav-links a:hover {
+                color: var(--sakura);
+            }
+
+            .nav-links a:hover::after {
+                width: 100%;
+            }
+
+            .nav-reserve {
+                position: relative;
+                z-index: 1;
+            }
+
+            .btn-reserve {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: var(--ink);
+                background: var(--sakura);
+                border: none;
+                padding: 0.7rem 1.5rem;
+                cursor: none;
+                transition: background 0.3s, transform 0.2s;
+            }
+
+            .btn-reserve:hover {
+                background: var(--sakura-deep);
+                color: var(--paper);
+                transform: translateY(-1px);
+            }
+
+            /* HERO */
+            #hero {
+                min-height: 100vh;
+                position: relative;
+                display: flex;
+                align-items: center;
+                overflow: hidden;
+            }
+
+            .hero-bg {
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(ellipse 80% 60% at 70% 50%, rgba(196, 96, 122, 0.08) 0%, transparent 70%),
+                    radial-gradient(ellipse 50% 80% at 20% 80%, rgba(139, 35, 70, 0.12) 0%, transparent 60%),
+                    var(--ink);
+            }
+
+            .hero-line {
+                position: absolute;
+                right: 0;
+                top: 0;
+                width: 1px;
+                height: 100%;
+                background: linear-gradient(to bottom, transparent, var(--sakura) 40%, var(--sakura-deep) 60%, transparent);
+                opacity: 0.2;
+                right: 38%;
+            }
+
+            .hero-content {
+                position: relative;
+                z-index: 2;
+                padding: 0 4rem;
+                max-width: 700px;
+            }
+
+            .hero-jp {
+                font-family: 'Noto Serif JP', serif;
+                font-weight: 200;
+                font-size: 5rem;
+                line-height: 1;
+                letter-spacing: 0.1em;
+                color: rgba(232, 160, 176, 0.15);
+                position: absolute;
+                top: 50%;
+                left: 60%;
+                transform: translate(-50%, -50%);
+                white-space: nowrap;
+                pointer-events: none;
+                writing-mode: vertical-rl;
+            }
+
+            .hero-tag {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.4em;
+                text-transform: uppercase;
+                color: var(--sakura);
+                margin-bottom: 1.5rem;
+                opacity: 0;
+                animation: fadeUp 1s ease 0.3s forwards;
+            }
+
+            .hero-title {
+                font-size: clamp(4rem, 10vw, 8rem);
+                font-weight: 300;
+                line-height: 0.9;
+                letter-spacing: -0.02em;
+                margin-bottom: 2rem;
+                opacity: 0;
+                animation: fadeUp 1s ease 0.5s forwards;
+            }
+
+            .hero-title em {
+                font-style: italic;
+                color: var(--sakura);
+                display: block;
+            }
+
+            .hero-desc {
+                font-size: 1.2rem;
+                font-weight: 300;
+                line-height: 1.7;
+                color: var(--mist);
+                max-width: 420px;
+                margin-bottom: 3rem;
+                opacity: 0;
+                animation: fadeUp 1s ease 0.7s forwards;
+            }
+
+            .hero-actions {
+                display: flex;
+                gap: 2rem;
+                align-items: center;
+                opacity: 0;
+                animation: fadeUp 1s ease 0.9s forwards;
+            }
+
+            .btn-primary {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.65rem;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: var(--paper);
+                background: transparent;
+                border: 1px solid var(--sakura);
+                padding: 1rem 2.5rem;
+                cursor: none;
+                transition: all 0.3s;
+                text-decoration: none;
+                display: inline-block;
+            }
+
+            .btn-primary:hover {
+                background: var(--sakura);
+                color: var(--ink);
+            }
+
+            .hero-scroll {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.2em;
+                color: var(--mist);
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                opacity: 0.6;
+            }
+
+            .scroll-line {
+                width: 40px;
+                height: 1px;
+                background: var(--mist);
+                position: relative;
+                overflow: hidden;
+            }
+
+            .scroll-line::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: var(--sakura);
+                animation: slide 2s ease infinite;
+            }
+
+            @keyframes slide {
+                to {
+                    left: 100%;
+                }
+            }
+
+            .hero-image-area {
+                position: absolute;
+                right: 0;
+                top: 0;
+                width: 38%;
+                height: 100%;
+                overflow: hidden;
+            }
+
+            .hero-image-area::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to right, var(--ink) 0%, transparent 30%);
+                z-index: 1;
+            }
+
+            .sushi-visual {
+                width: 100%;
+                height: 100%;
+                background:
+                    radial-gradient(circle at 60% 40%, rgba(232, 160, 176, 0.3), transparent 60%),
+                    radial-gradient(circle at 30% 70%, rgba(139, 35, 70, 0.4), transparent 50%),
+                    linear-gradient(135deg, #1a1015, #0a0a0f);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 8rem;
+                filter: saturate(0.8);
+            }
+
+            .sushi-emoji-stack {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                opacity: 0;
+                animation: fadeIn 1.5s ease 1s forwards;
+                transform: translateY(20px);
+            }
+
+            .sushi-emoji-stack span {
+                font-size: 4rem;
+                display: block;
+                animation: float 4s ease-in-out infinite;
+                filter: drop-shadow(0 0 20px rgba(232, 160, 176, 0.4));
+            }
+
+            .sushi-emoji-stack span:nth-child(2) {
+                animation-delay: -1.3s;
+            }
+
+            .sushi-emoji-stack span:nth-child(3) {
+                animation-delay: -2.6s;
+            }
+
+            @keyframes float {
+
+                0%,
+                100% {
+                    transform: translateY(0) rotate(-2deg);
+                }
+
+                50% {
+                    transform: translateY(-15px) rotate(2deg);
+                }
+            }
+
+            @keyframes fadeUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* MARQUEE */
+            .marquee-wrap {
+                background: var(--sakura-deep);
+                padding: 0.9rem 0;
+                overflow: hidden;
+                white-space: nowrap;
+            }
+
+            .marquee-track {
+                display: inline-flex;
+                animation: marquee 20s linear infinite;
+            }
+
+            .marquee-item {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: var(--ink);
+                padding: 0 3rem;
+            }
+
+            .marquee-dot {
+                color: var(--ink);
+                opacity: 0.5;
+            }
+
+            @keyframes marquee {
+                to {
+                    transform: translateX(-50%);
+                }
+            }
+
+            /* SECTIONS COMMON */
+            section {
+                position: relative;
+                z-index: 2;
+            }
+
+            .section-label {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.4em;
+                text-transform: uppercase;
+                color: var(--sakura);
+                margin-bottom: 1.5rem;
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .section-label::before {
+                content: '';
+                width: 30px;
+                height: 1px;
+                background: var(--sakura);
+            }
+
+            /* ABOUT */
+            #about {
+                padding: 10rem 4rem;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8rem;
+                align-items: center;
+            }
+
+            .about-left {}
+
+            .about-title {
+                font-size: clamp(3rem, 6vw, 5rem);
+                font-weight: 300;
+                line-height: 1.05;
+                margin-bottom: 2.5rem;
+                letter-spacing: -0.02em;
+            }
+
+            .about-title em {
+                font-style: italic;
+                color: var(--sakura);
+            }
+
+            .about-text {
+                font-size: 1.15rem;
+                font-weight: 300;
+                line-height: 1.8;
+                color: var(--mist);
+                margin-bottom: 1.5rem;
+            }
+
+            .about-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2rem;
+                margin-top: 4rem;
+                padding-top: 3rem;
+                border-top: 1px solid rgba(232, 160, 176, 0.15);
+            }
+
+            .stat-num {
+                font-size: 3rem;
+                font-weight: 300;
+                color: var(--sakura);
+                line-height: 1;
+                margin-bottom: 0.5rem;
+            }
+
+            .stat-label {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.2em;
+                color: var(--mist);
+                text-transform: uppercase;
+            }
+
+            .about-right {
+                position: relative;
+            }
+
+            .about-img-frame {
+                aspect-ratio: 3/4;
+                background:
+                    radial-gradient(circle at 40% 30%, rgba(232, 160, 176, 0.2), transparent 60%),
+                    linear-gradient(160deg, #1e1520, #0d0d15);
+                border: 1px solid rgba(232, 160, 176, 0.1);
+                position: relative;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 6rem;
+            }
+
+            .about-img-frame::before {
+                content: '桜';
+                font-family: 'Noto Serif JP', serif;
+                position: absolute;
+                font-size: 15rem;
+                color: rgba(232, 160, 176, 0.04);
+                bottom: -2rem;
+                right: -2rem;
+                line-height: 1;
+                pointer-events: none;
+            }
+
+            .about-deco {
+                position: absolute;
+                bottom: -2rem;
+                right: -2rem;
+                width: 60%;
+                height: 60%;
+                border: 1px solid rgba(232, 160, 176, 0.15);
+                pointer-events: none;
+            }
+
+            .about-deco2 {
+                position: absolute;
+                top: -2rem;
+                left: -2rem;
+                width: 40%;
+                height: 40%;
+                border: 1px solid rgba(201, 168, 76, 0.2);
+                pointer-events: none;
+            }
+
+            /* MENU */
+            #menu {
+                padding: 8rem 4rem;
+                background: var(--smoke);
+            }
+
+            .menu-header {
+                text-align: center;
+                margin-bottom: 6rem;
+            }
+
+            .menu-title {
+                font-size: clamp(3rem, 7vw, 6rem);
+                font-weight: 300;
+                letter-spacing: -0.03em;
+                line-height: 1;
+                margin-bottom: 1.5rem;
+            }
+
+            .menu-title em {
+                font-style: italic;
+                color: var(--sakura);
+            }
+
+            .menu-sub {
+                font-size: 1.1rem;
+                color: var(--mist);
+                font-weight: 300;
+            }
+
+            .menu-tabs {
+                display: flex;
+                justify-content: center;
+                gap: 0;
+                margin-bottom: 4rem;
+                border-bottom: 1px solid rgba(232, 160, 176, 0.15);
+            }
+
+            .menu-tab {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.6rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: var(--mist);
+                background: none;
+                border: none;
+                padding: 1rem 2.5rem;
+                cursor: none;
+                transition: color 0.3s;
+                position: relative;
+            }
+
+            .menu-tab::after {
+                content: '';
+                position: absolute;
+                bottom: -1px;
+                left: 0;
+                width: 0;
+                height: 1px;
+                background: var(--sakura);
+                transition: width 0.4s;
+            }
+
+            .menu-tab.active {
+                color: var(--sakura);
+            }
+
+            .menu-tab.active::after {
+                width: 100%;
+            }
+
+            .menu-tab:hover {
+                color: var(--sakura);
+            }
+
+            .menu-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1.5px;
+                background: rgba(232, 160, 176, 0.08);
+            }
+
+            .menu-card {
+                background: var(--smoke);
+                padding: 3rem 2.5rem;
+                position: relative;
+                overflow: hidden;
+                transition: background 0.4s;
+                cursor: none;
+            }
+
+            .menu-card::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at 0% 100%, rgba(232, 160, 176, 0.08), transparent 70%);
+                opacity: 0;
+                transition: opacity 0.4s;
+            }
+
+            .menu-card:hover {
+                background: #1f1d2a;
+            }
+
+            .menu-card:hover::before {
+                opacity: 1;
+            }
+
+            .menu-card-emoji {
+                font-size: 2.5rem;
+                display: block;
+                margin-bottom: 1.5rem;
+                transition: transform 0.3s;
+                filter: drop-shadow(0 0 8px rgba(232, 160, 176, 0.2));
+            }
+
+            .menu-card:hover .menu-card-emoji {
+                transform: scale(1.1) rotate(-5deg);
+            }
+
+            .menu-card-name {
+                font-size: 1.4rem;
+                font-weight: 400;
+                margin-bottom: 0.5rem;
+                letter-spacing: 0.02em;
+            }
+
+            .menu-card-jp {
+                font-family: 'Noto Serif JP', serif;
+                font-size: 0.75rem;
+                color: var(--sakura);
+                margin-bottom: 1rem;
+                letter-spacing: 0.1em;
+            }
+
+            .menu-card-desc {
+                font-size: 0.95rem;
+                color: var(--mist);
+                line-height: 1.6;
+                font-weight: 300;
+                margin-bottom: 2rem;
+            }
+
+            .menu-card-price {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.75rem;
+                color: var(--gold);
+                letter-spacing: 0.1em;
+            }
+
+            .menu-card-num {
+                position: absolute;
+                top: 1.5rem;
+                right: 2rem;
+                font-family: 'Space Mono', monospace;
+                font-size: 0.55rem;
+                color: rgba(232, 160, 176, 0.2);
+                letter-spacing: 0.2em;
+            }
+
+            /* EXPERIENCE */
+            #experience {
+                padding: 10rem 4rem;
+                display: grid;
+                grid-template-columns: 1fr 1.2fr;
+                gap: 8rem;
+                align-items: center;
+            }
+
+            .exp-visual {
+                position: relative;
+                height: 600px;
+            }
+
+            .exp-card {
+                position: absolute;
+                border: 1px solid rgba(232, 160, 176, 0.12);
+                overflow: hidden;
+            }
+
+            .exp-card-main {
+                inset: 0;
+                background: radial-gradient(ellipse at 40% 30%, rgba(196, 96, 122, 0.15), transparent 70%), #12101a;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 5rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .exp-card-sm1 {
+                width: 45%;
+                height: 45%;
+                bottom: 0;
+                right: 0;
+                background: #1a1625;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 3rem;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .exp-card-sm2 {
+                width: 35%;
+                height: 30%;
+                bottom: 48%;
+                right: -5%;
+                background: var(--sakura-deep);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: 'Noto Serif JP', serif;
+                font-weight: 200;
+                font-size: 2rem;
+                letter-spacing: 0.2em;
+                color: rgba(255, 255, 255, 0.8);
+            }
+
+            .exp-right {}
+
+            .exp-title {
+                font-size: clamp(2.5rem, 5vw, 4.5rem);
+                font-weight: 300;
+                line-height: 1.1;
+                margin-bottom: 2.5rem;
+                letter-spacing: -0.02em;
+            }
+
+            .exp-title em {
+                font-style: italic;
+                color: var(--sakura);
+            }
+
+            .exp-list {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 2rem;
+                margin-bottom: 3rem;
+            }
+
+            .exp-item {
+                display: flex;
+                gap: 1.5rem;
+                align-items: flex-start;
+                padding-bottom: 2rem;
+                border-bottom: 1px solid rgba(232, 160, 176, 0.08);
+            }
+
+            .exp-icon {
+                font-size: 1.5rem;
+                flex-shrink: 0;
+                margin-top: 0.2rem;
+                filter: drop-shadow(0 0 6px rgba(232, 160, 176, 0.3));
+            }
+
+            .exp-item-title {
+                font-size: 1.2rem;
+                font-weight: 400;
+                margin-bottom: 0.4rem;
+            }
+
+            .exp-item-desc {
+                font-size: 0.95rem;
+                color: var(--mist);
+                font-weight: 300;
+                line-height: 1.6;
+            }
+
+            /* GALLERY */
+            #gallery {
+                padding: 6rem 0;
+                background: linear-gradient(to bottom, var(--smoke), var(--ink));
+                overflow: hidden;
+            }
+
+            .gallery-header {
+                padding: 0 4rem;
+                margin-bottom: 4rem;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+            }
+
+            .gallery-title {
+                font-size: clamp(2.5rem, 5vw, 4rem);
+                font-weight: 300;
+                letter-spacing: -0.02em;
+            }
+
+            .gallery-title em {
+                font-style: italic;
+                color: var(--sakura);
+            }
+
+            .gallery-strip {
+                display: flex;
+                gap: 1.5rem;
+                padding: 0 4rem;
+                overflow-x: auto;
+                scrollbar-width: none;
+                scroll-behavior: smooth;
+            }
+
+            .gallery-strip::-webkit-scrollbar {
+                display: none;
+            }
+
+            .gallery-item {
+                flex-shrink: 0;
+                width: 280px;
+                height: 380px;
+                background: #1a1820;
+                border: 1px solid rgba(232, 160, 176, 0.08);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 1rem;
+                position: relative;
+                overflow: hidden;
+                transition: transform 0.4s, border-color 0.4s;
+                cursor: none;
+            }
+
+            .gallery-item:hover {
+                transform: translateY(-8px);
+                border-color: rgba(232, 160, 176, 0.3);
+            }
+
+            .gallery-item::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(circle at 50% 50%, rgba(232, 160, 176, 0.06), transparent 70%);
+                opacity: 0;
+                transition: opacity 0.4s;
+            }
+
+            .gallery-item:hover::after {
+                opacity: 1;
+            }
+
+            .gallery-emoji {
+                font-size: 4rem;
+                filter: drop-shadow(0 0 15px rgba(232, 160, 176, 0.3));
+            }
+
+            .gallery-name {
+                font-size: 1.1rem;
+                font-weight: 400;
+                letter-spacing: 0.05em;
+            }
+
+            .gallery-jp {
+                font-family: 'Noto Serif JP', serif;
+                font-size: 0.75rem;
+                color: var(--sakura);
+                letter-spacing: 0.15em;
+            }
+
+            .gallery-item:nth-child(even) {
+                transform: translateY(30px);
+            }
+
+            .gallery-item:nth-child(even):hover {
+                transform: translateY(22px);
+            }
+
+            /* RESERVATION */
+            #reservation {
+                padding: 10rem 4rem;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8rem;
+                align-items: start;
+            }
+
+            .res-left {}
+
+            .res-title {
+                font-size: clamp(3rem, 6vw, 5rem);
+                font-weight: 300;
+                line-height: 1.05;
+                letter-spacing: -0.03em;
+                margin-bottom: 2rem;
+            }
+
+            .res-title em {
+                font-style: italic;
+                color: var(--sakura);
+            }
+
+            .res-text {
+                font-size: 1.1rem;
+                color: var(--mist);
+                line-height: 1.8;
+                font-weight: 300;
+                margin-bottom: 3rem;
+            }
+
+            .res-contact-item {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+                padding-bottom: 1.5rem;
+                border-bottom: 1px solid rgba(232, 160, 176, 0.08);
+            }
+
+            .res-contact-icon {
+                font-size: 1.2rem;
+            }
+
+            .res-contact-label {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.55rem;
+                letter-spacing: 0.2em;
+                text-transform: uppercase;
+                color: var(--sakura);
+                margin-bottom: 0.2rem;
+            }
+
+            .res-contact-val {
+                font-size: 1rem;
+                color: var(--paper);
+                font-weight: 300;
+            }
+
+            .res-form {}
+
+            .form-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .form-group {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .form-group.full {
+                grid-column: 1 / -1;
+            }
+
+            .form-label {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.55rem;
+                letter-spacing: 0.25em;
+                text-transform: uppercase;
+                color: var(--sakura);
+            }
+
+            .form-input,
+            .form-select,
+            .form-textarea {
+                background: rgba(232, 160, 176, 0.04);
+                border: 1px solid rgba(232, 160, 176, 0.15);
+                color: var(--paper);
+                padding: 1rem 1.2rem;
+                font-family: 'Cormorant Garamond', serif;
+                font-size: 1rem;
+                font-weight: 300;
+                outline: none;
+                transition: border-color 0.3s, background 0.3s;
+                -webkit-appearance: none;
+                cursor: none;
+            }
+
+            .form-input:focus,
+            .form-select:focus,
+            .form-textarea:focus {
+                border-color: var(--sakura);
+                background: rgba(232, 160, 176, 0.07);
+            }
+
+            .form-select option {
+                background: var(--ink);
+            }
+
+            .form-textarea {
+                resize: none;
+                height: 100px;
+            }
+
+            .btn-submit {
+                width: 100%;
+                margin-top: 1rem;
+                font-family: 'Space Mono', monospace;
+                font-size: 0.65rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: var(--ink);
+                background: var(--sakura);
+                border: none;
+                padding: 1.2rem;
+                cursor: none;
+                transition: all 0.3s;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .btn-submit::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: var(--sakura-deep);
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform 0.4s ease;
+            }
+
+            .btn-submit:hover::before {
+                transform: scaleX(1);
+            }
+
+            .btn-submit span {
+                position: relative;
+                z-index: 1;
+            }
+
+            .btn-submit:hover {
+                color: var(--paper);
+            }
+
+            /* FOOTER */
+            footer {
+                background: #06060a;
+                padding: 5rem 4rem 3rem;
+                border-top: 1px solid rgba(232, 160, 176, 0.08);
+            }
+
+            .footer-top {
+                display: grid;
+                grid-template-columns: 2fr 1fr 1fr 1fr;
+                gap: 4rem;
+                margin-bottom: 4rem;
+                padding-bottom: 4rem;
+                border-bottom: 1px solid rgba(232, 160, 176, 0.08);
+            }
+
+            .footer-brand-name {
+                font-family: 'Noto Serif JP', serif;
+                font-weight: 200;
+                font-size: 2.5rem;
+                letter-spacing: 0.2em;
+                margin-bottom: 1.5rem;
+                color: var(--sakura);
+            }
+
+            .footer-brand-desc {
+                font-size: 0.9rem;
+                color: var(--mist);
+                line-height: 1.7;
+                font-weight: 300;
+                max-width: 260px;
+                margin-bottom: 2rem;
+            }
+
+            .footer-social {
+                display: flex;
+                gap: 1rem;
+            }
+
+            .footer-social-btn {
+                width: 36px;
+                height: 36px;
+                border: 1px solid rgba(232, 160, 176, 0.2);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.9rem;
+                transition: all 0.3s;
+                cursor: none;
+                text-decoration: none;
+                color: var(--paper);
+            }
+
+            .footer-social-btn:hover {
+                border-color: var(--sakura);
+                background: rgba(232, 160, 176, 0.1);
+            }
+
+            .footer-col-title {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.55rem;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: var(--sakura);
+                margin-bottom: 1.5rem;
+            }
+
+            .footer-col-links {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+
+            .footer-col-links a {
+                font-size: 0.9rem;
+                color: var(--mist);
+                text-decoration: none;
+                font-weight: 300;
+                transition: color 0.3s;
+            }
+
+            .footer-col-links a:hover {
+                color: var(--sakura);
+            }
+
+            .footer-bottom {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .footer-copy {
+                font-family: 'Space Mono', monospace;
+                font-size: 0.55rem;
+                letter-spacing: 0.15em;
+                color: rgba(255, 255, 255, 0.2);
+                text-transform: uppercase;
+            }
+
+            .footer-jp-text {
+                font-family: 'Noto Serif JP', serif;
+                font-size: 1.2rem;
+                color: rgba(232, 160, 176, 0.15);
+                letter-spacing: 0.3em;
+            }
+
+            /* SCROLL REVEAL */
+            .reveal {
+                opacity: 0;
+                transform: translateY(40px);
+                transition: opacity 0.8s ease, transform 0.8s ease;
+            }
+
+            .reveal.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .reveal-delay-1 {
+                transition-delay: 0.15s;
+            }
+
+            .reveal-delay-2 {
+                transition-delay: 0.3s;
+            }
+
+            .reveal-delay-3 {
+                transition-delay: 0.45s;
+            }
+
+            /* RESPONSIVE */
+            @media (max-width: 900px) {
+                nav {
+                    padding: 1.5rem 2rem;
+                }
+
+                .nav-links {
+                    display: none;
+                }
+
+                #hero {
+                    flex-direction: column;
+                }
+
+                .hero-content {
+                    padding: 8rem 2rem 4rem;
+                    max-width: 100%;
+                }
+
+                .hero-image-area {
+                    position: relative;
+                    width: 100%;
+                    height: 300px;
+                }
+
+                #about,
+                #experience,
+                #reservation {
+                    grid-template-columns: 1fr;
+                    gap: 4rem;
+                    padding: 6rem 2rem;
+                }
+
+                #menu {
+                    padding: 6rem 2rem;
+                }
+
+                .menu-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .footer-top {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .hero-jp {
+                    display: none;
+                }
+
+                .form-row {
+                    grid-template-columns: 1fr;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <!-- CURSOR -->
+        <div class="cursor" id="cursor"></div>
+        <div class="cursor-ring" id="cursorRing"></div>
+
+        <!-- PETALS -->
+        <div class="petal-container" id="petalContainer"></div>
+
+        <!-- NAV -->
+        <nav>
+            <a href="#" class="nav-logo">S<span>A</span>KURA</a>
+            <ul class="nav-links">
+                <li><a href="#about">Biz haqimizda</a></li>
+                <li><a href="#menu">Menyu</a></li>
+                <li><a href="#experience">Tajriba</a></li>
+                <li><a href="#gallery">Galereya</a></li>
+            </ul>
+            <div class="nav-reserve">
+                <button class="btn-reserve"
+                    onclick="document.getElementById('reservation').scrollIntoView({behavior:'smooth'})">
+                    Bron qilish
+                </button>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <section id="hero">
+            <div class="hero-bg"></div>
+            <div class="hero-line"></div>
+            <div class="hero-jp">桜 寿司 本格</div>
+            <div class="hero-content">
+                <p class="hero-tag">✦ Toshkent · Omakase tajribasi</p>
+                <h1 class="hero-title">
+                    Eng nozik Binafsha<br>
+                    <em>sushi san'ati</em><br>
+                </h1>
+                <p class="hero-desc">
+                    Har bir taom — Yaponiyaning ming yillik an'anasi bilan zamonaviy estetikaning uyg'unligi. Sashimi va
+                    makidan torchef omakasegacha.
+                </p>
+                <div class="hero-actions">
+                    <a href="#menu" class="btn-primary">Menyuni ko'rish</a>
+                    <div class="hero-scroll">
+                        <div class="scroll-line"></div>
+                        Pastga suring
+                    </div>
+                </div>
+            </div>
+            <div class="hero-image-area">
+                <div class="sushi-visual">
+                    <div class="sushi-emoji-stack">
+                        <span>🍣</span>
+                        <span>🌸</span>
+                        <span>🍱</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MARQUEE -->
+        <div class="marquee-wrap">
+            <div class="marquee-track">
+                <span class="marquee-item">Sashimi</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Nigiri</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Maki</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Temaki</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Omakase</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Sake</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Wagyu</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Edamame</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Ramen</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Gyoza</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Sashimi</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Nigiri</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Maki</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Temaki</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Omakase</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Sake</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Wagyu</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Edamame</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Ramen</span><span class="marquee-dot">◆</span>
+                <span class="marquee-item">Gyoza</span><span class="marquee-dot">◆</span>
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <section id="about">
+            <div class="about-left">
+                <div class="section-label reveal">Bizning hikoyamiz</div>
+                <h2 class="about-title reveal reveal-delay-1">
+                    Har bir taomda<br><em>ruh bor</em>
+                </h2>
+                <p class="about-text reveal reveal-delay-2">
+                    2019-yilda ochilgan Sakura — Toshkentdagi birinchi omakase restorani. Bosh oshpazimiz Hiroshi Tanaka
+                    Tokyo'da 15 yil tajriba orttirgan.
+                </p>
+                <p class="about-text reveal reveal-delay-2">
+                    Biz har kuni Tokio bozorlaridan eng yangi baliq keltiramiz. Guruchimiz Niigata prefekturasidan, soya
+                    sosimiz esa 200 yillik retsept asosida tayyorlanadi.
+                </p>
+                <div class="about-stats reveal reveal-delay-3">
+                    <div>
+                        <div class="stat-num">15+</div>
+                        <div class="stat-label">Yil tajriba</div>
+                    </div>
+                    <div>
+                        <div class="stat-num">48</div>
+                        <div class="stat-label">Menyu pozitsiyasi</div>
+                    </div>
+                    <div>
+                        <div class="stat-num">★ 4.9</div>
+                        <div class="stat-label">Mijoz bahosi</div>
+                    </div>
+                </div>
+            </div>
+            <div class="about-right reveal">
+                <div class="about-img-frame">
+                    <span style="font-size:7rem">🍣</span>
+                </div>
+                <div class="about-deco"></div>
+                <div class="about-deco2"></div>
+            </div>
+        </section>
+
+        <!-- MENU -->
+        <section id="menu">
+            <div class="menu-header">
+                <div class="section-label reveal" style="justify-content:center">Bizning menyu</div>
+                <h2 class="menu-title reveal reveal-delay-1">
+                    Tanlangan <em>taomlar</em>
+                </h2>
+                <p class="menu-sub reveal reveal-delay-2">Har kun yangi kelgan mahsulotlardan tayyorlanadi</p>
+            </div>
+            <div class="menu-tabs reveal">
+                <button class="menu-tab active" onclick="filterMenu('nigiri', this)">Nigiri & Sashimi</button>
+                <button class="menu-tab" onclick="filterMenu('maki', this)">Maki Rolls</button>
+                <button class="menu-tab" onclick="filterMenu('special', this)">Maxsus taomlar</button>
+            </div>
+            <div class="menu-grid" id="menuGrid">
+                <!-- Filled by JS -->
+            </div>
+        </section>
+
+        <!-- EXPERIENCE -->
+        <section id="experience">
+            <div class="exp-visual reveal">
+                <div class="exp-card exp-card-main">
+                    <span style="font-size:5rem;filter:drop-shadow(0 0 20px rgba(232,160,176,0.4))">🍱</span>
+                    <span
+                        style="font-family:'Noto Serif JP',serif;font-size:0.8rem;letter-spacing:0.3em;color:rgba(232,160,176,0.6)">おまかせ</span>
+                </div>
+                <div class="exp-card exp-card-sm1">
+                    <span style="font-size:2.5rem">🫖</span>
+                    <span
+                        style="font-family:'Space Mono',monospace;font-size:0.5rem;letter-spacing:0.2em;color:var(--sakura)">MATCHA
+                        TEA</span>
+                </div>
+                <div class="exp-card exp-card-sm2">桜</div>
+            </div>
+            <div class="exp-right">
+                <div class="section-label reveal">Tajriba</div>
+                <h2 class="exp-title reveal reveal-delay-1">
+                    Oddiy ovqat emas,<br><em>san'at asari</em>
+                </h2>
+                <ul class="exp-list">
+                    <li class="exp-item reveal reveal-delay-1">
+                        <div class="exp-icon">🐟</div>
+                        <div>
+                            <div class="exp-item-title">Har kuni yangi baliq</div>
+                            <div class="exp-item-desc">Tokyo Tsukiji bozoridan to'g'ridan-to'g'ri etkazib beriladigan eng
+                                yangi va sifatli dengiz mahsulotlari.</div>
+                        </div>
+                    </li>
+                    <li class="exp-item reveal reveal-delay-2">
+                        <div class="exp-icon">👨‍🍳</div>
+                        <div>
+                            <div class="exp-item-title">Omakase tajribasi</div>
+                            <div class="exp-item-desc">Bosh oshpaz sizga o'zi tanlagan 12 kursli maxsus menyu taqdim etadi.
+                                Har safar yangi, har safar boshqacha.</div>
+                        </div>
+                    </li>
+                    <li class="exp-item reveal reveal-delay-3">
+                        <div class="exp-icon">🌸</div>
+                        <div>
+                            <div class="exp-item-title">Sakura muhiti</div>
+                            <div class="exp-item-desc">Restoranmiz interyer Kyoto zen bog'laridan ilhomlanib bezatilgan.
+                                Tinchlik va go'zallik ichida ovqatlanasiz.</div>
+                        </div>
+                    </li>
+                    <li class="exp-item reveal">
+                        <div class="exp-icon">🍶</div>
+                        <div>
+                            <div class="exp-item-title">Premium sake kolleksiyasi</div>
+                            <div class="exp-item-desc">60 dan ortiq premium sake navlari. Sommelier sizga taomingizga mos
+                                sake tavsiya etadi.</div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- GALLERY -->
+        <section id="gallery">
+            <div class="gallery-header">
+                <div>
+                    <div class="section-label reveal">Galereya</div>
+                    <h2 class="gallery-title reveal reveal-delay-1">
+                        Ko'z bilan <em>tatib</em> ko'ring
+                    </h2>
+                </div>
+            </div>
+            <div class="gallery-strip">
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🍣</div>
+                    <div class="gallery-name">Sake Nigiri</div>
+                    <div class="gallery-jp">サーモンにぎり</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🦀</div>
+                    <div class="gallery-name">Kani Maki</div>
+                    <div class="gallery-jp">カニ巻き</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🐙</div>
+                    <div class="gallery-name">Tako Sashimi</div>
+                    <div class="gallery-jp">タコ刺身</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🦑</div>
+                    <div class="gallery-name">Ika Temaki</div>
+                    <div class="gallery-jp">イカ手巻き</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🍤</div>
+                    <div class="gallery-name">Ebi Tempura</div>
+                    <div class="gallery-jp">エビ天ぷら</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🥢</div>
+                    <div class="gallery-name">Omakase Set</div>
+                    <div class="gallery-jp">おまかせセット</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🫙</div>
+                    <div class="gallery-name">Miso Shiru</div>
+                    <div class="gallery-jp">味噌汁</div>
+                </div>
+                <div class="gallery-item">
+                    <div class="gallery-emoji">🍵</div>
+                    <div class="gallery-name">Matcha Latte</div>
+                    <div class="gallery-jp">抹茶ラテ</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESERVATION -->
+        <section id="reservation">
+            <div class="res-left">
+                <div class="section-label reveal">Bron qilish</div>
+                <h2 class="res-title reveal reveal-delay-1">
+                    Stolni<br><em>band qiling</em>
+                </h2>
+                <p class="res-text reveal reveal-delay-2">
+                    Unutilmas kechani rejalashtiraylik. Ish vaqtimiz: dushanba-shanba 12:00–23:00, yakshanba 13:00–22:00.
+                </p>
+                <div class="reveal reveal-delay-3">
+                    <div class="res-contact-item">
+                        <div class="res-contact-icon">📞</div>
+                        <div>
+                            <div class="res-contact-label">Telefon</div>
+                            <div class="res-contact-val">+998 71 234 56 78</div>
+                        </div>
+                    </div>
+                    <div class="res-contact-item">
+                        <div class="res-contact-icon">📍</div>
+                        <div>
+                            <div class="res-contact-label">Manzil</div>
+                            <div class="res-contact-val">Toshkent, Mirzo Ulug'bek, 24-uy</div>
+                        </div>
+                    </div>
+                    <div class="res-contact-item">
+                        <div class="res-contact-icon">📧</div>
+                        <div>
+                            <div class="res-contact-label">Email</div>
+                            <div class="res-contact-val">hello@sakura-sushi.uz</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="res-form reveal reveal-delay-2">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Ism</label>
+                        <input type="text" class="form-input" placeholder="Ismingiz">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Telefon</label>
+                        <input type="tel" class="form-input" placeholder="+998 __ ___ __ __">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Sana</label>
+                        <input type="date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Vaqt</label>
+                        <select class="form-select">
+                            <option>12:00</option>
+                            <option>13:00</option>
+                            <option>14:00</option>
+                            <option>18:00</option>
+                            <option>19:00</option>
+                            <option>20:00</option>
+                            <option>21:00</option>
+                            <option>22:00</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Mehmonlar soni</label>
+                        <select class="form-select">
+                            <option>1 kishi</option>
+                            <option>2 kishi</option>
+                            <option>3-4 kishi</option>
+                            <option>5-6 kishi</option>
+                            <option>7+ kishi</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Xona turi</label>
+                        <select class="form-select">
+                            <option>Asosiy zal</option>
+                            <option>Xususiy xona</option>
+                            <option>Bar o'rni</option>
+                            <option>Omakase stoyi</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group full">
+                        <label class="form-label">Maxsus xohish</label>
+                        <textarea class="form-textarea"
+                            placeholder="Tug'ilgan kun, allergyalar, maxsus so'rovlar..."></textarea>
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="submitReservation()">
+                    <span>Bronni tasdiqlash ✦</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="footer-top">
+                <div>
+                    <div class="footer-brand-name">桜</div>
+                    <p class="footer-brand-desc">
+                        Yaponiya va O'rta Osiyo madaniyatining o'ziga xos uyg'unligi. Toshkentning yuragi, Tokyo'ning ruhi.
+                    </p>
+                    <div class="footer-social">
+                        <a href="#" class="footer-social-btn">ig</a>
+                        <a href="#" class="footer-social-btn">fb</a>
+                        <a href="#" class="footer-social-btn">tg</a>
+                    </div>
+                </div>
+                <div>
+                    <div class="footer-col-title">Menyu</div>
+                    <ul class="footer-col-links">
+                        <li><a href="#">Nigiri & Sashimi</a></li>
+                        <li><a href="#">Maki Rolls</a></li>
+                        <li><a href="#">Omakase</a></li>
+                        <li><a href="#">Ichimlik</a></li>
+                        <li><a href="#">Shirinliklar</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="footer-col-title">Restoran</div>
+                    <ul class="footer-col-links">
+                        <li><a href="#">Biz haqimizda</a></li>
+                        <li><a href="#">Oshpazlar</a></li>
+                        <li><a href="#">Tadbirlar</a></li>
+                        <li><a href="#">Sovg'a kartalari</a></li>
+                        <li><a href="#">Korporativ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="footer-col-title">Ish vaqti</div>
+                    <ul class="footer-col-links">
+                        <li><a href="#">Du–Sh: 12:00–23:00</a></li>
+                        <li><a href="#">Yakshanba: 13:00–22:00</a></li>
+                        <li><a href="#" style="color:var(--sakura)">Bron: +998 71 234 56 78</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-copy">© 2025 Sakura Sushi — Barcha huquqlar himoyalangan</div>
+                <div class="footer-jp-text">桜の花びらが舞う</div>
+            </div>
+        </footer>
+
+        <script>
+            // CURSOR
+            const cursor = document.getElementById('cursor');
+            const ring = document.getElementById('cursorRing');
+            let mx = 0, my = 0, rx = 0, ry = 0;
+            document.addEventListener('mousemove', e => {
+                mx = e.clientX; my = e.clientY;
+                cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+            });
+            function animRing() {
+                rx += (mx - rx) * 0.12;
+                ry += (my - ry) * .12;
+                ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+                requestAnimationFrame(animRing);
+            }
+            animRing();
+            document.querySelectorAll('a,button').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    ring.style.width = '56px'; ring.style.height = '56px';
+                    ring.style.opacity = '0.9';
+                    ring.style.marginLeft = '-10px'; ring.style.marginTop = '-10px';
+                });
+                el.addEventListener('mouseleave', () => {
+                    ring.style.width = '36px'; ring.style.height = '36px';
+                    ring.style.opacity = '0.6';
+                    ring.style.marginLeft = '0'; ring.style.marginTop = '0';
+                });
+            });
+
+            // PETALS
+            const petalContainer = document.getElementById('petalContainer');
+            function createPetal() {
+                const p = document.createElement('div');
+                p.className = 'petal';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.animationDuration = (8 + Math.random() * 12) + 's';
+                p.style.animationDelay = (Math.random() * 5) + 's';
+                p.style.transform = `rotate(${Math.random() * 360}deg)`;
+                p.style.width = (8 + Math.random() * 8) + 'px';
+                p.style.height = (10 + Math.random() * 8) + 'px';
+                p.style.opacity = 0.4 + Math.random() * 0.4;
+                petalContainer.appendChild(p);
+                setTimeout(() => p.remove(), 22000);
+            }
+            setInterval(createPetal, 600);
+            for (let i = 0; i < 10; i++) setTimeout(createPetal, i * 300);
+
+            // MENU DATA
+            const menuData = {
+                nigiri: [
+                    { emoji: '🍣', name: 'Sake Nigiri', jp: 'サーモンにぎり', desc: 'Yangi Atlantik salmoni, wasabi, Koshihikari guruchi', price: '45,000 so\'m', n: '01' },
+                    { emoji: '🐟', name: 'Maguro Nigiri', jp: 'まぐろにぎり', desc: 'Ko\'k fin tuna, deniz tuzli soya, nozik zanjabil', price: '52,000 so\'m', n: '02' },
+                    { emoji: '🦐', name: 'Ebi Nigiri', jp: 'えびにぎり', desc: 'Bug\'langan qirollik qisqichbaqa, limon, mayo', price: '48,000 so\'m', n: '03' },
+                    { emoji: '🐙', name: 'Tako Sashimi', jp: 'たこ刺身', desc: 'Yumshoq ahtapot, kimchi, susam yog\'i', price: '55,000 so\'m', n: '04' },
+                    { emoji: '🦑', name: 'Ika Nigiri', jp: 'いかにぎり', desc: 'Yangi kalmartush, limon qobig\'i, matcha tuzi', price: '42,000 so\'m', n: '05' },
+                    { emoji: '🫧', name: 'Uni Gunkan', jp: 'うにぐんかん', desc: 'Oq urchin ikrasi, nori, shampanskiy yuzu', price: '95,000 so\'m', n: '06' },
+                ],
+                maki: [
+                    { emoji: '🌀', name: 'Dragon Roll', jp: 'ドラゴンロール', desc: 'Qisqichbaqa tempura, avokado, limon mayo, tobiko', price: '78,000 so\'m', n: '01' },
+                    { emoji: '🔥', name: 'Spicy Tuna Roll', jp: 'スパイシーツナ', desc: 'Tuna, sriracha, tirik isiriqcha, kunjut', price: '68,000 so\'m', n: '02' },
+                    { emoji: '🌿', name: 'Veggie Roll', jp: 'ベジロール', desc: 'Avokado, salatalık, mango, shiso, kremsir', price: '55,000 so\'m', n: '03' },
+                    { emoji: '🦀', name: 'Kani California', jp: 'カニカリフォルニア', desc: 'Krab salat, avokado, tobiko tashqarida', price: '62,000 so\'m', n: '04' },
+                    { emoji: '🍤', name: 'Ebi Tempura Roll', jp: 'エビ天巻き', desc: 'Qisqichbaqa tempura, salatalık, teriyaki glaze', price: '72,000 so\'m', n: '05' },
+                    { emoji: '⚫', name: 'Black Dragon', jp: 'ブラックドラゴン', desc: 'Kalamari siyoh nori, tuna, truffle mayo', price: '88,000 so\'m', n: '06' },
+                ],
+                special: [
+                    { emoji: '🍱', name: 'Omakase Set', jp: 'おまかせセット', desc: '12 kursli chef\'s tasting — har kuni o\'zgacha', price: '320,000 so\'m', n: '01' },
+                    { emoji: '🥩', name: 'Wagyu Tataki', jp: '和牛たたき', desc: 'A5 Wagyu, yuzu ponzu, truffle, sakura tuzi', price: '185,000 so\'m', n: '02' },
+                    { emoji: '🦞', name: 'Lobster Miso', jp: 'ロブスター味噌', desc: 'Butun langust, shiro miso glazur, ikra', price: '220,000 so\'m', n: '03' },
+                    { emoji: '🍜', name: 'Tonkotsu Ramen', jp: '豚骨ラーメン', desc: '18 soat pishirilgan sho\'rva, chashu, menma, ajitsuke tamago', price: '95,000 so\'m', n: '04' },
+                    { emoji: '🥟', name: 'Gyoza Set', jp: '餃子セット', desc: '6 dona, cho\'chqa go\'shti, zanjabil, karvaz sousi', price: '48,000 so\'m', n: '05' },
+                    { emoji: '🍮', name: 'Matcha Panna Cotta', jp: '抹茶パンナコッタ', desc: 'Premium Uji matcha, gula Melaka karamel, mochi', price: '42,000 so\'m', n: '06' },
+                ]
+            };
+
+            let activeCategory = 'nigiri';
+
+            function filterMenu(cat, btn) {
+                activeCategory = cat;
+                document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                renderMenu();
+            }
+
+            function renderMenu() {
+                const grid = document.getElementById('menuGrid');
+                grid.style.opacity = '0';
+                grid.style.transform = 'translateY(20px)';
+                grid.style.transition = 'opacity 0.3s, transform 0.3s';
+                setTimeout(() => {
+                    grid.innerHTML = menuData[activeCategory].map(item => `
+        <div class="menu-card">
+            <span class="menu-card-num">${item.n}</span>
+            <span class="menu-card-emoji">${item.emoji}</span>
+            <div class="menu-card-name">${item.name}</div>
+            <div class="menu-card-jp">${item.jp}</div>
+            <div class="menu-card-desc">${item.desc}</div>
+            <div class="menu-card-price">◆ ${item.price}</div>
+        </div>
+        `).join('');
+                    grid.style.opacity = '1';
+                    grid.style.transform = 'translateY(0)';
+                }, 300);
+            }
+            renderMenu();
+
+            // SCROLL REVEAL
+            const reveals = document.querySelectorAll('.reveal');
+            const obs = new IntersectionObserver(entries => {
+                entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+            }, { threshold: 0.15 });
+            reveals.forEach(el => obs.observe(el));
+
+            // RESERVATION SUBMIT
+            function submitReservation() {
+                const btn = document.querySelector('.btn-submit span');
+                btn.textContent = '✓ Muvaffaqiyatli yuborildi!';
+                document.querySelector('.btn-submit').style.background = 'var(--gold)';
+                setTimeout(() => {
+                    btn.textContent = 'Bronni tasdiqlash ✦';
+                    document.querySelector('.btn-submit').style.background = 'var(--sakura)';
+                }, 3000);
+            }
+
+            // PARALLAX HERO JP TEXT
+            window.addEventListener('scroll', () => {
+                const jp = document.querySelector('.hero-jp');
+                if (jp) jp.style.transform = `translate(-50%, calc(-50% + ${window.scrollY * 0.3}px))`;
+            });
+        </script>
+    </body>
+</html>
